@@ -3,11 +3,11 @@
  * Runs after `pnpm install` to measure install time and perform setup
  */
 
-import { ensurePnpm } from "./ensure-pnpm";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { ensurePnpm } from "./ensure-pnpm";
 
-async function bootstrap(): Promise<void> {
+export async function bootstrap(): Promise<void> {
   const startTime = performance.now();
 
   // Ensure pnpm version
@@ -36,7 +36,13 @@ async function bootstrap(): Promise<void> {
   }
 }
 
-bootstrap().catch((error) => {
-  console.error("Bootstrap failed:", error);
-  process.exit(1);
-});
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore start */
+if (process.argv[1] === __filename) {
+  bootstrap().catch((error) => {
+    console.error("Bootstrap failed:", error);
+    process.exit(1);
+  });
+}
+/* v8 ignore stop */

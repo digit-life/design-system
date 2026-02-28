@@ -1,8 +1,17 @@
 import { execa } from "execa";
 
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   const start = performance.now();
-  const args = ["--filter", "@design-system/web", "storybook", "--", "--smoke-test", "--ci", "-p", "6006"];
+  const args = [
+    "--filter",
+    "@design-system/web",
+    "storybook",
+    "--",
+    "--smoke-test",
+    "--ci",
+    "-p",
+    "6006",
+  ];
 
   console.log("⏱  Measuring Storybook dev startup (smoke-test)...");
   try {
@@ -16,8 +25,13 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
-
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore start */
+if (process.argv[1] === __filename) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
+/* v8 ignore stop */

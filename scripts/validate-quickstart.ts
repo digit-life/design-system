@@ -3,18 +3,18 @@
  * Validates the complete quickstart workflow
  */
 
-import { execa } from "execa";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { execa } from "execa";
 
-interface StepResult {
+export interface StepResult {
   name: string;
   duration: number;
   status: "PASS" | "FAIL";
   error?: string;
 }
 
-async function runStep(name: string, command: string, args: string[]): Promise<StepResult> {
+export async function runStep(name: string, command: string, args: string[]): Promise<StepResult> {
   const startTime = performance.now();
 
   try {
@@ -42,7 +42,7 @@ async function runStep(name: string, command: string, args: string[]): Promise<S
   }
 }
 
-async function validateQuickstart(): Promise<void> {
+export async function validateQuickstart(): Promise<void> {
   console.log("🚀 Validating quickstart workflow...");
   console.log("");
 
@@ -103,7 +103,13 @@ async function validateQuickstart(): Promise<void> {
   console.log("✅ Quickstart validation passed");
 }
 
-validateQuickstart().catch((error) => {
-  console.error("Validation failed:", error);
-  process.exit(1);
-});
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore start */
+if (process.argv[1] === __filename) {
+  validateQuickstart().catch((error) => {
+    console.error("Validation failed:", error);
+    process.exit(1);
+  });
+}
+/* v8 ignore stop */

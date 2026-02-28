@@ -7,11 +7,11 @@ import { execSync } from "node:child_process";
 
 const MIN_PNPM_VERSION = "8.0.0";
 
-function parseVersion(version: string): number[] {
+export function parseVersion(version: string): number[] {
   return version.split(".").map((n) => Number.parseInt(n, 10));
 }
 
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
   const aParts = parseVersion(a);
   const bParts = parseVersion(b);
 
@@ -53,6 +53,9 @@ export function ensurePnpm(): void {
 }
 
 // Run check if executed directly
-if (require.main === module) {
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore next 3 */
+if (process.argv[1] === __filename) {
   ensurePnpm();
 }

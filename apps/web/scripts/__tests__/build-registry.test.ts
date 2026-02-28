@@ -3,30 +3,26 @@
  * Tests for the registry build process
  */
 
-import { describe, it, expect } from "vitest";
-import { validateRegistryEntry } from "../../lib/validate-registry";
+import { describe, expect, it } from "vitest";
 import type { RegistryEntry } from "../../lib/registry-schema";
+import { validateRegistryEntry } from "../../lib/validate-registry";
 
 describe("Registry Validation", () => {
   it("should validate a complete registry entry", () => {
     const entry: RegistryEntry = {
-      id: "button",
-      name: "Button",
+      name: "button",
+      type: "registry:ui",
+      title: "Button",
+      description: "Button component",
       files: [
         {
           path: "components/ui/button.tsx",
+          type: "registry:ui",
           content: "export const Button = () => null;",
         },
       ],
+      dependencies: ["react"],
       registryDependencies: [],
-      npmDependencies: ["react"],
-      copyCommand: {
-        npm: "npx shadcn add button",
-        pnpm: "pnpm dlx shadcn add button",
-        bun: "bunx shadcn add button",
-      },
-      checksum: "abc123",
-      updatedAt: new Date().toISOString(),
     };
 
     const result = validateRegistryEntry(entry);
@@ -36,8 +32,7 @@ describe("Registry Validation", () => {
 
   it("should fail validation for missing required fields", () => {
     const entry = {
-      id: "button",
-      // missing name
+      // missing name, type
       files: [],
     };
 
@@ -48,16 +43,9 @@ describe("Registry Validation", () => {
 
   it("should fail validation for empty files array", () => {
     const entry = {
-      id: "button",
-      name: "Button",
+      name: "button",
+      type: "registry:ui",
       files: [], // empty
-      registryDependencies: [],
-      npmDependencies: [],
-      copyCommand: {
-        npm: "test",
-        pnpm: "test",
-        bun: "test",
-      },
     };
 
     const result = validateRegistryEntry(entry);
@@ -65,21 +53,21 @@ describe("Registry Validation", () => {
     expect(result.errors.some((e) => e.field === "files")).toBe(true);
   });
 
-  it("should fail validation for incomplete copyCommand", () => {
+  it("should fail validation for invalid type", () => {
     const entry = {
-      id: "button",
-      name: "Button",
-      files: [{ path: "test.tsx", content: "test" }],
-      registryDependencies: [],
-      npmDependencies: [],
-      copyCommand: {
-        npm: "test",
-        // missing pnpm and bun
-      },
+      name: "button",
+      type: "invalid-type",
+      files: [
+        {
+          path: "test.tsx",
+          type: "registry:ui",
+          content: "test",
+        },
+      ],
     };
 
     const result = validateRegistryEntry(entry);
     expect(result.valid).toBe(false);
-    expect(result.errors.some((e) => e.field === "copyCommand")).toBe(true);
+    expect(result.errors.some((e) => e.field === "type")).toBe(true);
   });
 });

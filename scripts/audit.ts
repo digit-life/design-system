@@ -3,11 +3,11 @@
  * Runs pnpm audit and generates a summary report
  */
 
-import { execa } from "execa";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { execa } from "execa";
 
-async function audit(): Promise<void> {
+export async function audit(): Promise<void> {
   console.log("🔍 Running security audit...");
   console.log("");
 
@@ -57,8 +57,7 @@ async function audit(): Promise<void> {
       timestamp: new Date().toISOString(),
       totalAdvisories: advisoryCount,
       severityCounts,
-      status:
-        severityCounts.critical > 0 || severityCounts.high > 0 ? "FAIL" : "PASS",
+      status: severityCounts.critical > 0 || severityCounts.high > 0 ? "FAIL" : "PASS",
     };
 
     const summaryPath = join(reportsDir, "audit-summary.json");
@@ -84,4 +83,9 @@ async function audit(): Promise<void> {
   }
 }
 
-audit();
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore next 3 */
+if (process.argv[1] === __filename) {
+  audit();
+}
