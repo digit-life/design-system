@@ -13,6 +13,7 @@ const config: StorybookConfig = {
     "@storybook/addon-interactions",
     "@storybook/addon-a11y",
     "@storybook/addon-measure",
+    "storybook-addon-performance",
   ],
   staticDirs: [
     { from: path.resolve(__dirname, "../public"), to: "/" },
@@ -41,4 +42,5 @@ const config: StorybookConfig = {
     }),
 };
 
+// biome-ignore lint/style/noDefaultExport: required by Storybook
 export default config;
