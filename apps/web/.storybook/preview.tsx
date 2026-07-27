@@ -1,4 +1,5 @@
 import type { Preview } from "@storybook/react";
+import { withPerformance } from "storybook-addon-performance";
 
 import "../styles/globals.css";
 import { cn } from "../lib/utils";
@@ -28,22 +29,20 @@ const preview: Preview = {
     },
   },
   decorators: [
+    withPerformance,
     (Story, context) => {
       const isDark = context.globals.theme === "dark";
       return (
         <div
-          className={cn(
-            "min-h-screen bg-background text-foreground",
-            isDark ? "dark" : undefined,
-          )}
+          className={cn("min-h-screen bg-background text-foreground", isDark ? "dark" : undefined)}
           data-theme={context.globals.theme}
         >
-        <Story />
-      </div>
+          <Story />
+        </div>
       );
     },
   ],
 };
 
+// biome-ignore lint/style/noDefaultExport: required by Storybook
 export default preview;
-
