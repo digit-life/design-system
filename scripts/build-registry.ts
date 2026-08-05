@@ -23,7 +23,7 @@ const BUILD_BUDGET_MS = 1000; // SC-002
 const DEFAULT_DEV_OUT = "apps/web/public/registry";
 const DEFAULT_BUILD_OUT = "apps/web/storybook-static/registry";
 
-interface ComponentMetadata {
+export interface ComponentMetadata {
   id: string;
   name: string;
   category: ComponentCategory;
@@ -34,7 +34,7 @@ interface ComponentMetadata {
 /**
  * Map component category to registry item type
  */
-function getRegistryType(category: ComponentCategory): RegistryItemType {
+export function getRegistryType(category: ComponentCategory): RegistryItemType {
   switch (category) {
     case "ui":
     case "magic":
@@ -50,7 +50,7 @@ function getRegistryType(category: ComponentCategory): RegistryItemType {
 /**
  * Get file path in shadcn style (e.g., "ui/button.tsx")
  */
-function getShadcnStylePath(category: ComponentCategory, id: string): string {
+export function getShadcnStylePath(category: ComponentCategory, id: string): string {
   // Map our categories to shadcn-style paths
   const categoryPath = category === "magicui" ? "magicui" : category;
   return `${categoryPath}/${id}.tsx`;
@@ -100,7 +100,7 @@ async function scanComponentDirectory(root: ComponentRoot): Promise<ComponentMet
 /**
  * Extract dependencies from component content
  */
-function extractDependencies(content: string): {
+export function extractDependencies(content: string): {
   npm: string[];
   registry: string[];
 } {
@@ -162,7 +162,7 @@ function extractDependencies(content: string): {
  * Build registry entry from component metadata
  * Outputs shadcn CLI v2+ compatible format
  */
-function buildRegistryEntry(component: ComponentMetadata): RegistryEntry {
+export function buildRegistryEntry(component: ComponentMetadata): RegistryEntry {
   const deps = extractDependencies(component.content);
   const registryType = getRegistryType(component.category);
 
@@ -312,7 +312,16 @@ async function buildRegistry(): Promise<void> {
   await writeFile(join(logsDir, "build-registry.json"), JSON.stringify(logEntry, null, 2));
 }
 
-buildRegistry().catch((error) => {
-  console.error("❌ Registry build failed:", error);
-  process.exit(1);
-});
+export { buildRegistry };
+
+// Run only when executed directly (not when imported for testing)
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore start */
+if (process.argv[1] === __filename) {
+  buildRegistry().catch((error) => {
+    console.error("❌ Registry build failed:", error);
+    process.exit(1);
+  });
+}
+/* v8 ignore stop */

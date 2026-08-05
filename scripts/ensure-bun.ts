@@ -5,11 +5,11 @@
 
 const MIN_BUN_VERSION = "1.0.0";
 
-function parseVersion(version: string): number[] {
+export function parseVersion(version: string): number[] {
   return version.split(".").map((n) => Number.parseInt(n, 10));
 }
 
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
   const aParts = parseVersion(a);
   const bParts = parseVersion(b);
 
@@ -42,6 +42,7 @@ function ensureBun(): void {
 }
 
 // Run check if executed directly
+/* v8 ignore next 3 */
 if (import.meta.main) {
   ensureBun();
 }

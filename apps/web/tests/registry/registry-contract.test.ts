@@ -1,22 +1,24 @@
 import { describe, expect, test } from "vitest";
 
-import { validateRegistryEntry } from "@/lib/validate-registry";
 import type { RegistryEntry } from "@/lib/registry-schema";
+import { validateRegistryEntry } from "@/lib/validate-registry";
 
 describe("registry contract", () => {
   test("registry entry matches contract requirements", () => {
     const entry: RegistryEntry = {
       name: "button",
+      type: "registry:ui",
       title: "Button",
-      files: [{ path: "components/ui/button.tsx", content: "<Button />" }],
-      registryDependencies: [],
-      npmDependencies: ["clsx"],
-      copy: [
-        { id: "button-install", kind: "install", content: "pnpm dlx add", description: "install" },
-        { id: "button-import", kind: "import", content: "import { Button } from \"@/components/ui/button\";" },
+      description: "Button component",
+      files: [
+        {
+          path: "ui/button.tsx",
+          type: "registry:ui",
+          content: "export const Button = () => <button>Click me</button>;",
+        },
       ],
-      tailwind: { config: "@design-system/config/tailwind.config" },
-      copyCommand: { npm: "npm x add", pnpm: "pnpm dlx add", bun: "bunx add" },
+      dependencies: ["clsx"],
+      registryDependencies: [],
     };
 
     const validation = validateRegistryEntry(entry);
@@ -24,4 +26,3 @@ describe("registry contract", () => {
     expect(validation.errors).toHaveLength(0);
   });
 });
-

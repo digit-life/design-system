@@ -5,27 +5,25 @@
 
 import { execa } from "execa";
 
-async function devCheck(): Promise<void> {
+export async function devCheck(): Promise<void> {
   console.log("🔍 Starting Biome check in watch mode...");
   console.log("   Watching: apps/web/components/**");
   console.log("");
 
   try {
     // Run Biome check in watch mode
-    await execa(
-      "biome",
-      [
-        "check",
-        "--write",
-        "--watch",
-        "apps/web/components",
-      ],
-      { stdio: "inherit" },
-    );
+    await execa("biome", ["check", "--write", "--watch", "apps/web/components"], {
+      stdio: "inherit",
+    });
   } catch (error) {
     console.error("Dev check failed:", error);
     process.exit(1);
   }
 }
 
-devCheck();
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore next 3 */
+if (process.argv[1] === __filename) {
+  devCheck();
+}

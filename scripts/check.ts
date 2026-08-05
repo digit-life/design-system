@@ -9,7 +9,7 @@ import { execa } from "execa";
 
 const LINT_BUDGET_MS = 5000; // Increased budget for realistic usage
 
-async function check(): Promise<void> {
+export async function check(): Promise<void> {
   const startTime = performance.now();
   const isStaged = process.argv.includes("--staged");
 
@@ -64,4 +64,9 @@ async function check(): Promise<void> {
   }
 }
 
-check();
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+/* v8 ignore next 3 */
+if (process.argv[1] === __filename) {
+  check();
+}
